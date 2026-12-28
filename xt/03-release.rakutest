@@ -1,0 +1,23 @@
+use Test;
+use lib "xt";
+use Util;
+use File::Temp;
+
+my $tempdir = tempdir;
+temp $*CWD = $tempdir.IO;
+my $fez-config-json = "$tempdir/fez-config.json";
+$fez-config-json.IO.spurt: '{"un":"test-user"}';
+temp %*ENV<FEZ_CONFIG> = $fez-config-json;
+LEAVE %*ENV<FEZ_CONFIG>:delete;
+
+mi6 "new", "Release::Test";
+chdir "Release-Test";
+run "git", "remote", "add", "origin", "https://example.com/Release-Test.git";
+
+# an unsupported version should be reported without a backtrace
+my $r = mi6 "release", "--next-version=y", "--yes";
+isnt $r.exit, 0;
+like $r.err, rx/"'y' is not a supported version string"/;
+unlike $r.err, rx/^^ \s+ 'in ' ['method'|'sub'|'block']/;
+
+done-testing;
