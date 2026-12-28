@@ -41,7 +41,10 @@ method run(*%opt) {
         my $answer = prompt($message, default => $next-version);
         $next-version = $answer;
     }
-    die "'$next-version' is not a supported version string.\n" if $next-version !~~ rx/^ $VERSION-REGEXP $/;
+    if $next-version !~~ rx/^ $VERSION-REGEXP $/ {
+        note "'$next-version' is not a supported version string.";
+        exit 1;
+    }
     self.bump($next-version);
 
     my %result = :$current-version, :$next-version;
